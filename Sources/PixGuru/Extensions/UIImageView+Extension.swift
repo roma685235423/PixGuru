@@ -101,6 +101,7 @@ extension UIImageView {
             }
             let newLoader = UIActivityIndicatorView(style: .large)
             newLoader.hidesWhenStopped = true
+            newLoader.color = .black
             newLoader.translatesAutoresizingMaskIntoConstraints = false
             addSubview(newLoader)
             NSLayoutConstraint.activate([
