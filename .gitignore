@@ -1,8 +1,2 @@
-.DS_Store
-/.build
-/Packages
-xcuserdata/
-DerivedData/
-.swiftpm/configuration/registries.json
-.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
-.netrc
+PixGuru/PixGuru.xcodeproj/project.xcworkspace/xcuserdata/romanboyko.xcuserdatad/UserInterfaceState.xcuserstate
+PixGuru/.DS_Store
