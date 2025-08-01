@@ -14,7 +14,7 @@ import UIKit
 /// - Ограничения:
 ///   - Максимум 50 изображений в кэше.
 ///   - Общий объём кэша — до 150MB.
-public final class ImageCacheService {
+public final class ImageCacheService: @unchecked Sendable {
     
     // MARK: - Shared Instance
     
