@@ -4,17 +4,17 @@ import ObjectiveC
 /// Ключ, используемый для ассоциирования задачи загрузки изображения (`Task<Void, Never>`) с экземпляром `UIImageView`.
 ///
 /// Используется в `objc_getAssociatedObject` / `objc_setAssociatedObject` для хранения и отмены текущей загрузки.
-private var imageLoadTaskKey: UInt8 = 0
+@MainActor private let imageLoadTaskKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
 
 /// Ключ, используемый для ассоциирования текущего `URL` изображения с экземпляром `UIImageView`.
 ///
 /// Позволяет проверить, что загруженное изображение соответствует актуальному запросу.
-private var currentImageURLKey: UInt8 = 1
+@MainActor private let currentImageURLKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
 
 /// Ключ, используемый для ассоциирования `UIActivityIndicatorView` с экземпляром `UIImageView`.
 ///
 /// Используется для отображения индикатора загрузки поверх картинки.
-private var loaderKey: UInt8 = 2
+@MainActor private let loaderKey = UnsafeMutableRawPointer.allocate(byteCount: 1, alignment: 1)
 
 /**
  Расширение `UIImageView`, добавляющее удобную асинхронную загрузку изображений с:
@@ -29,14 +29,14 @@ extension UIImageView {
     
     /// Ассоциированная задача загрузки, позволяющая управлять отменой и состоянием.
     private var imageLoadTask: Task<Void, Never>? {
-        get { objc_getAssociatedObject(self, &imageLoadTaskKey) as? Task<Void, Never> }
-        set { objc_setAssociatedObject(self, &imageLoadTaskKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+        get { objc_getAssociatedObject(self, imageLoadTaskKey) as? Task<Void, Never> }
+        set { objc_setAssociatedObject(self, imageLoadTaskKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
     
     /// URL текущего изображения — используется для избежания установки устаревших данных при асинхронной загрузке.
     private var currentImageURL: URL? {
-        get { objc_getAssociatedObject(self, &currentImageURLKey) as? URL }
-        set { objc_setAssociatedObject(self, &currentImageURLKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+        get { objc_getAssociatedObject(self, currentImageURLKey) as? URL }
+        set { objc_setAssociatedObject(self, currentImageURLKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
     
     /**
@@ -96,18 +96,18 @@ extension UIImageView {
     ///
     /// Создаётся один раз и переиспользуется, добавляется к `UIImageView` как subview.
     private var loader: UIActivityIndicatorView {
-        if let existing = objc_getAssociatedObject(self, &loaderKey) as? UIActivityIndicatorView {
-            return existing
+            if let existing = objc_getAssociatedObject(self, loaderKey) as? UIActivityIndicatorView {
+                return existing
+            }
+            let newLoader = UIActivityIndicatorView(style: .large)
+            newLoader.hidesWhenStopped = true
+            newLoader.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(newLoader)
+            NSLayoutConstraint.activate([
+                newLoader.centerXAnchor.constraint(equalTo: centerXAnchor),
+                newLoader.centerYAnchor.constraint(equalTo: centerYAnchor)
+            ])
+            objc_setAssociatedObject(self, loaderKey, newLoader, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            return newLoader
         }
-        let newLoader = UIActivityIndicatorView(style: .large)
-        newLoader.hidesWhenStopped = true
-        newLoader.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(newLoader)
-        NSLayoutConstraint.activate([
-            newLoader.centerXAnchor.constraint(equalTo: centerXAnchor),
-            newLoader.centerYAnchor.constraint(equalTo: centerYAnchor)
-        ])
-        objc_setAssociatedObject(self, &loaderKey, newLoader, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        return newLoader
-    }
 }

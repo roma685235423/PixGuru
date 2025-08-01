@@ -13,7 +13,7 @@ import UIKit
 /// - Обработка ошибок с использованием перечисления `NetworkError`
 /// - Поддержка отмены задач через `Task`
 /// - Централизованное логирование запросов через `LoggerService`
-final class NetworkService {
+final class NetworkService: @unchecked Sendable {
 
     // MARK: - Static Properties
     
