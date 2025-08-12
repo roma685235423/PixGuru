@@ -1,6 +1,10 @@
 import UIKit
 import ObjectiveC
 
+public enum ImageLoadError: Error {
+    case urlMismatch
+}
+
 /// Ключ, используемый для ассоциирования задачи загрузки изображения (`Task<Void, Never>`) с экземпляром `UIImageView`.
 ///
 /// Используется в `objc_getAssociatedObject` / `objc_setAssociatedObject` для хранения и отмены текущей загрузки.
@@ -48,7 +52,13 @@ extension UIImageView {
         - animated: Добавлять ли анимацию появления изображения (по умолчанию `true`).
         - showLoader: Показывать ли индикатор загрузки поверх `UIImageView` (по умолчанию `true`).
      */
-    public func setImage(from url: URL, placeholder: UIImage? = nil, animated: Bool = true, showLoader: Bool = true) {
+    public func setImage(
+        from url: URL,
+        placeholder: UIImage? = nil,
+        animated: Bool = true,
+        showLoader: Bool = true,
+        completion: ((Result<Void, Error>) -> Void)? = nil
+    ) {
         imageLoadTask?.cancel()
         currentImageURL = url
         image = nil
@@ -61,7 +71,10 @@ extension UIImageView {
 
             do {
                 let (image, isFromCache) = try await ImageCacheService.shared.loadImage(from: url)
-                guard url == self.currentImageURL else { return }
+                guard url == self.currentImageURL else {
+                    completion?(.failure(ImageLoadError.urlMismatch))
+                    return
+                }
 
                 let applyImage = {
                     self.image = image
@@ -73,7 +86,9 @@ extension UIImageView {
                 } else {
                     applyImage()
                 }
-            } catch {
+                completion?(.success(()))
+            } catch(let error) {
+                completion?(.failure(error))
                 self.image = placeholder
             }
         }
