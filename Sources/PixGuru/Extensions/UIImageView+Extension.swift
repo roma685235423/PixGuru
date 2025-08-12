@@ -57,7 +57,7 @@ extension UIImageView {
         placeholder: UIImage? = nil,
         animated: Bool = true,
         showLoader: Bool = true,
-        completion: ((Result<Void, Error>) -> Void)? = nil
+        completion: ((Result<CGSize, Error>) -> Void)? = nil
     ) {
         imageLoadTask?.cancel()
         currentImageURL = url
@@ -78,18 +78,23 @@ extension UIImageView {
 
                 let applyImage = {
                     self.image = image
-                    self.contentMode = .scaleAspectFill
+                    self.contentMode = .scaleAspectFit
                 }
 
                 if animated && !isFromCache {
-                    UIView.transition(with: self, duration: 0.3, options: .transitionCrossDissolve, animations: applyImage)
+                    UIView.transition(
+                        with: self,
+                        duration: 0.3,
+                        options: .transitionCrossDissolve,
+                        animations: applyImage
+                    )
                 } else {
                     applyImage()
                 }
-                completion?(.success(()))
-            } catch(let error) {
-                completion?(.failure(error))
+                completion?(.success(image.size))
+            } catch {
                 self.image = placeholder
+                completion?(.failure(error))
             }
         }
 
