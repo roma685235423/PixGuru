@@ -57,6 +57,7 @@ extension UIImageView {
         placeholder: UIImage? = nil,
         animated: Bool = true,
         showLoader: Bool = true,
+        contentMode: UIView.ContentMode = .scaleAspectFit,
         completion: ((Result<CGSize, Error>) -> Void)? = nil
     ) {
         imageLoadTask?.cancel()
@@ -78,7 +79,7 @@ extension UIImageView {
 
                 let applyImage = {
                     self.image = image
-                    self.contentMode = .scaleAspectFit
+                    self.contentMode = contentMode
                 }
 
                 if animated && !isFromCache {
